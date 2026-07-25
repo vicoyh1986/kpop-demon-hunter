@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Pop Demon Hunter: Neon Beat Type</title>
+    <meta name="description" content="Type fast, answer K-Pop trivia, collect shiny virtual photocards, and exorcise cyber-demons using the power of music! A highly addictive high-speed typing game for kids.">
+    <!-- Google Fonts: Futuristic and tech aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Rajdhani:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-mode">
+    <!-- Cyber Grid Moving Background -->
+    <div class="cyber-grid"></div>
+    <div class="fever-flash-overlay"></div>
+
+    <!-- Main Container -->
+    <div id="game-container">
+        <!-- Floating Sound Control & Global Header Info -->
+        <header id="global-header" class="hidden">
+            <div class="header-logo" id="header-btn-logo">
+                <span class="pink-text">K-POP</span> <span class="cyan-text">DEMON HUNTER</span>
+            </div>
+            <div class="header-stats">
+                <div class="star-badge" id="global-star-display">
+                    <span class="star-icon">⭐</span>
+                    <span id="star-count-display">0</span>
+                </div>
+                <button id="toggle-sound-btn" class="icon-btn" aria-label="Toggle Sound">
+                    <span class="icon">🔊</span>
+                </button>
+                <button id="nav-album-btn" class="text-btn">🎴 Card Album</button>
+                <button id="nav-leaderboard-btn" class="text-btn">🏆 Leaderboard</button>
+            </div>
+        </header>
+
+        <!-- 1. LOADING SCREEN -->
+        <section id="screen-loading" class="screen active">
+            <div class="logo-wrapper">
+                <h1 class="logo-title">
+                    <span class="glitch" data-text="K-POP">K-POP</span><br>
+                    <span class="neon-glow text-large">DEMON HUNTER</span>
+                </h1>
+                <p class="logo-subtitle">NEON BEAT TYPE v2.0</p>
+            </div>
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loading-progress"></div>
+                <div class="loading-status">SYNCHRONIZING EXORCIST NEURAL LINKS...</div>
+            </div>
+        </section>
+
+        <!-- 2. WELCOME / MAIN MENU SCREEN -->
+        <section id="screen-menu" class="screen hidden">
+            <div class="logo-wrapper mini">
+                <h2 class="logo-title-mini"><span class="pink-text">K-POP</span> <span class="cyan-text">DEMON HUNTER</span></h2>
+                <p class="logo-subtitle-mini">THE HIGH-SPEED TYPING EXORCISM</p>
+            </div>
+            <div class="menu-actions">
+                <button id="menu-play-btn" class="menu-btn primary-glow pulse-anim">🎮 ENTER ARENA</button>
+                <button id="menu-album-btn" class="menu-btn secondary-glow">🎴 PHOTOCARD ALBUM</button>
+                <button id="menu-leaderboard-btn" class="menu-btn tertiary-glow">🏆 WORLD LEADERBOARDS</button>
+                <button id="menu-help-btn" class="menu-btn info-glow">❓ EXORCIST RECRUIT MANUAL</button>
+            </div>
+            <div class="menu-footer">
+                <p>Created for <span class="pink-text">vicoyh1986</span> | Powered by pure K-Pop Energy</p>
+            </div>
+        </section>
+
+        <!-- 3. CHARACTER SELECT SCREEN -->
+        <section id="screen-char-select" class="screen hidden">
+            <h2 class="section-title"><span class="neon-pink-text">SELECT YOUR</span> <span class="neon-cyan-text">IDOL EXORCIST</span></h2>
+            <p class="section-subtitle">Each hunter channels soundwave frequencies to defeat demons with special abilities!</p>
+            
+            <div class="char-grid" id="char-selection-container">
+                <!-- Dynamically populated character cards -->
+            </div>
+
+            <div class="char-select-footer">
+                <button id="char-back-btn" class="control-btn gray-glow">◀ BACK TO MENU</button>
+            </div>
+        </section>
+
+        <!-- 4. GAMEPLAY SCREEN (TYPING ARENA) -->
+        <section id="screen-gameplay" class="screen hidden">
+            <!-- Game HUD -->
+            <div id="game-hud">
+                <div class="hud-left">
+                    <div class="hud-stat-box">
+                        <div class="stat-label">SCORE</div>
+                        <div class="stat-val id-text" id="hud-score">000,000</div>
+                    </div>
+                    <div class="hud-stat-box">
+                        <div class="stat-label">COMBO</div>
+                        <div class="stat-val id-text glowing-cyan-text" id="hud-combo">0</div>
+                    </div>
+                </div>
+                
+                <div class="hud-center">
+                    <div id="fever-hud" class="hidden">
+                        <span class="fever-text-glow">🔥 FEVER MODE ACTIVE 🔥</span>
+                        <div class="fever-multiplier-badge">2x XP & SCORE</div>
+                    </div>
+                    <div id="level-display-badge">LEVEL <span id="hud-level-num">1</span></div>
+                </div>
+
+                <div class="hud-right">
+                    <div class="hud-stat-box">
+                        <div class="stat-label">STARS EARNED</div>
+                        <div class="stat-val id-text yellow-glow-text" id="hud-stars">⭐ 0</div>
+                    </div>
+                    <div class="hud-stat-box">
+                        <div class="stat-label">HP ENERGY</div>
+                        <div class="hp-bar-outer">
+                            <div class="hp-bar-inner" id="hud-hp-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Typing Canvas -->
+            <div id="canvas-wrapper">
+                <canvas id="game-canvas"></canvas>
+                <div id="typing-input-overlay">
+                    <input type="text" id="typing-field" autocomplete="off" autofocus placeholder="TYPE HERE TO FIRE SOUNDWAVES..." aria-label="Typing Exorcist Keyboard Input">
+                </div>
+            </div>
+
+            <!-- Active Hero Panel -->
+            <div id="active-hero-panel">
+                <div class="hero-panel-left">
+                    <div class="portrait-placeholder" id="hero-portrait-avatar">🎤</div>
+                    <div>
+                        <div id="active-hero-name" class="hero-name-label">KAI</div>
+                        <div id="active-hero-special" class="hero-special-label">Ability: Sonic Blast (SPACE)</div>
+                    </div>
+                </div>
+                <div class="hero-panel-right">
+                    <div class="charge-meter-box">
+                        <div class="charge-label">SPECIAL ENERGY</div>
+                        <div class="charge-meter-outer">
+                            <div class="charge-meter-inner" id="hero-ability-charge"></div>
+                        </div>
+                        <div class="charge-instruction" id="ability-ready-text">CHARGE BY TYPING WORDS!</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. BOSS POP QUIZ OVERLAY SCREEN -->
+        <div id="screen-quiz" class="screen-overlay hidden">
+            <div class="boss-quiz-wrapper">
+                <div class="boss-header">
+                    <div class="boss-intro-title">🚨 WARNING: DEMON BOSS DETECTED! 🚨</div>
+                    <h3 id="boss-name" class="boss-name-glow">BEAT DESTROYER BELIAL</h3>
+                    <div class="boss-hp-box">
+                        <div class="boss-hp-label">BOSS STABILITY GRID</div>
+                        <div class="boss-hp-outer">
+                            <div class="boss-hp-inner" id="boss-hp-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="boss-visual-box">
+                    <div id="boss-avatar-element" class="boss-avatar-monster">👿</div>
+                </div>
+
+                <div class="quiz-container">
+                    <div id="quiz-question-box" class="quiz-question">
+                        Who is the leader of the legendary K-Pop group BTS?
+                    </div>
+                    <div class="quiz-options" id="quiz-options-container">
+                        <button class="option-btn">RM</button>
+                        <button class="option-btn">Jimin</button>
+                        <button class="option-btn">Jungkook</button>
+                        <button class="option-btn">V</button>
+                    </div>
+                </div>
+
+                <div class="quiz-feedback-box hidden" id="quiz-feedback">
+                    <div class="feedback-title" id="quiz-feedback-title">CORRECT!</div>
+                    <div class="feedback-desc" id="quiz-feedback-desc">Soundwave resonance stabilized. Sonic blast dealt 50 Damage to the Boss!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. COLLECTIBLE PHOTOCARD ALBUM & GACHA SHOP -->
+        <section id="screen-album" class="screen hidden">
+            <div class="album-header">
+                <h2>🎴 EXORCIST PHOTOCARD <span class="pink-text">COLLECTION ALBUM</span></h2>
+                <p>Unlock booster packs with your accumulated Stars, collect idol photocard collectibles, and inspect card stats!</p>
+                
+                <div class="album-stats-row">
+                    <div class="album-percentage-box">
+                        Collection Rate: <span id="album-collection-rate" class="cyan-text">0% (0 / 12)</span>
+                    </div>
+                    <div class="star-badge highlight-pulse" id="album-stars-display">
+                        ⭐ <span id="album-star-count">0</span> Stars
+                    </div>
+                </div>
+            </div>
+
+            <div class="album-main-layout">
+                <!-- Gacha Booster Pack Store Panel -->
+                <div class="gacha-shop-panel">
+                    <div class="booster-pack-wrapper">
+                        <div class="booster-pack" id="booster-pack-btn">
+                            <div class="booster-shine"></div>
+                            <div class="booster-tag">LIMITED ED.</div>
+                            <div class="booster-content">
+                                <div class="pack-title">IDOL STAR</div>
+                                <div class="pack-subtitle">BOOSTER PACK</div>
+                                <div class="pack-badge">⭐ 1 CARD ⭐</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="buy-pack-btn" class="buy-btn pink-glow">🔓 RIP BOOSTER PACK (100 Stars)</button>
+                    <p class="gacha-rates">
+                        Drop Rates: 🟢 Common 50% | 🔵 Rare 30% | 🟣 Epic 15% | 🟡 Legendary 5%!
+                    </p>
+                </div>
+
+                <!-- Photocard Grid album -->
+                <div class="album-grid-panel">
+                    <div class="album-grid-header">
+                        <button id="filter-all-btn" class="filter-tab active">All</button>
+                        <button id="filter-owned-btn" class="filter-tab">Collected</button>
+                        <button id="filter-locked-btn" class="filter-tab">Missing</button>
+                    </div>
+                    <div class="cards-grid" id="photocard-album-grid">
+                        <!-- Dynamically filled with photocards -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pack Opening Overlay Animation Screen -->
+            <div id="pack-opening-overlay" class="screen-overlay hidden">
+                <div class="pack-open-container">
+                    <div class="ripping-pack-animation" id="ripping-pack-box">
+                        <div class="pack-torn-top"></div>
+                        <div class="pack-torn-bottom"></div>
+                        <div class="glowing-beams"></div>
+                    </div>
+                    
+                    <div class="revealed-card-container hidden" id="revealed-card-wrapper">
+                        <!-- The opened Card goes here with holographic shine effects -->
+                        <div id="opened-card-slot"></div>
+                        <button id="claim-card-btn" class="menu-btn primary-glow">CLAIM COLLECTIBLE & ADD TO ALBUM</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="album-footer">
+                <button id="album-back-btn" class="control-btn gray-glow">◀ MAIN MENU</button>
+            </div>
+        </section>
+
+        <!-- 7. LEADERBOARD SCREEN -->
+        <section id="screen-leaderboard" class="screen hidden">
+            <h2 class="section-title">🏆 GLOBAL EXORCIST <span class="neon-cyan-text">LEADERBOARDS</span></h2>
+            <p class="section-subtitle">The top cyber-typing hunters in Neo-Seoul!</p>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-table-header">
+                    <span class="col-rank">RANK</span>
+                    <span class="col-name">HUNTER USERNAME</span>
+                    <span class="col-level">STAGE</span>
+                    <span class="col-score">HIGH SCORE</span>
+                </div>
+                <div class="leaderboard-rows" id="leaderboard-rows-container">
+                    <!-- Loaded dynamically from localStorage/default mock -->
+                </div>
+            </div>
+
+            <!-- Username submission form when getting new high score -->
+            <div id="new-high-score-form" class="hidden text-center-panel">
+                <div class="form-title-glow">🚨 AMAZING PERFORMANCE! 🚨</div>
+                <p>You achieved a legendary High Score! Register your name in the Neo-Seoul network:</p>
+                <div class="input-row">
+                    <input type="text" id="leaderboard-username-input" maxlength="15" placeholder="ENTER HUNTER ALIAS...">
+                    <button id="save-score-btn" class="menu-btn primary-glow">SUBMIT</button>
+                </div>
+            </div>
+
+            <div class="leaderboard-footer">
+                <button id="leaderboard-back-btn" class="control-btn gray-glow">◀ MAIN MENU</button>
+            </div>
+        </section>
+
+        <!-- 8. HELP / MANUAL SCREEN -->
+        <section id="screen-help" class="screen hidden">
+            <h2 class="section-title">❓ HUNTER EXORCIST <span class="neon-pink-text">TRAINING MANUAL</span></h2>
+            <p class="section-subtitle">Learn the basics of combatting cyber-demons using pure rhythmic energy!</p>
+
+            <div class="help-scroll-container">
+                <div class="help-section">
+                    <h3>🎮 How To Play</h3>
+                    <ul>
+                        <li><strong>Exorcism Typing:</strong> Cyber-demons fall down the screen carrying terms. Type the words exactly to lock onto them. Pressing the letters fires glowing sonic beams!</li>
+                        <li><strong>Word Cleared:</strong> Completing a word triggers a massive sonic energy blast, killing the demon and earning stars and points.</li>
+                        <li><strong>Special Abilities:</strong> Answering questions and typing full words fills your <strong>Special Meter</strong>. When it's fully charged, press the <kbd class="cyber-kbd">SPACEBAR</kbd> to execute your Idol Hunter's ultimate ability!</li>
+                    </ul>
+                </div>
+
+                <div class="help-grid-row">
+                    <div class="help-section flex-1">
+                        <h3>⭐ Collectible Photocards</h3>
+                        <p>Perform well in the typing arenas and dominate quizzes to collect stars. Use your stars in the **Photocard Album** tab to pull holographic collectible photocards. Complete your album to unlock exclusive title ranks!</p>
+                    </div>
+                    <div class="help-section flex-1">
+                        <h3>🔥 Combo & Fever Mode</h3>
+                        <p>Keep a continuous typing streak going to enter **Fever Mode**. When active, the background K-Pop music triggers hyper-tempo rhythms, neon lines flash, and your scores and earned stars are **DOUBLED**! Be careful: making a typing mistake or letting a demon hit your defense line will break your combo!</p>
+                    </div>
+                </div>
+
+                <div class="help-section">
+                    <h3>👿 Trivia Boss Fights</h3>
+                    <p>At the end of each stage, a heavy Demon Boss appears! They cannot be harmed by simple words. You must answer K-Pop trivia and Hunter lore questions to hack their mainframe and deal critical damage. Be careful: getting a quiz wrong will deal massive damage to your own shield energy!</p>
+                </div>
+            </div>
+
+            <div class="help-footer">
+                <button id="help-back-btn" class="control-btn gray-glow">◀ MAIN MENU</button>
+            </div>
+        </section>
+
+        <!-- Global Alert/Toast Notification System -->
+        <div id="toast-notification" class="toast-wrapper hidden">
+            <span class="toast-icon">🎉</span>
+            <span id="toast-message">New Photocard unlocked!</span>
+        </div>
+    </div>
+
+    <!-- Modular Script Imports -->
+    <script src="audio.js"></script>
+    <script src="quiz.js"></script>
+    <script src="cards.js"></script>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
