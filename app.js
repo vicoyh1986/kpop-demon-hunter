@@ -83,13 +83,19 @@ class ApplicationController {
 
     // SCREEN ROUTING
     switchScreen(screenId) {
-        // Hide previous active screen
-        const activeScreens = document.querySelectorAll(".screen.active");
-        activeScreens.forEach(s => s.classList.remove("active"));
+        // Hide all screen sections
+        const allScreens = document.querySelectorAll(".screen");
+        allScreens.forEach(s => {
+            s.classList.remove("active");
+            s.classList.add("hidden");
+        });
 
         // Show new screen
         const target = document.getElementById(screenId);
         if (target) {
+            target.classList.remove("hidden");
+            // Trigger reflow to let transition register
+            void target.offsetWidth;
             target.classList.add("active");
             this.currentScreen = screenId;
         }
