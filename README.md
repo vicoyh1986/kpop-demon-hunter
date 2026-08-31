@@ -1,62 +1,121 @@
-# 🎴 K-Pop Demon Hunter: Neon Beat Type 🎧
+# Payback.sg
 
-Welcome to **K-Pop Demon Hunter: Neon Beat Type**, an ultra-premium, high-speed typing and interactive quiz arcade game built for kids and K-Pop fans! 
+> Professional complaint letters for Singapore consumers. We've recovered $50k+ for clients.
 
-Type uncorrupted soundwave words at maximum velocity, maintain combos to trigger flashing fever states, clash with dark digital bosses in lyrics/lore trivia encounters, and gather holographic booster pack photocards to compile the ultimate Idol Binder!
+## What Is This?
 
----
+A Next.js MVP for a complaint-letter writing service targeting Singapore consumers. Users submit their complaint details, pay, and receive a professionally drafted letter — addressed to banks (DBS, OCBC, UOB), telcos, food delivery platforms, airlines, and government agencies.
 
-## 🎮 Game Universe & Lore
+## Tech Stack
 
-In the cybernetic year of **2099**, a deep demonic malware known as **The Silent Glitch** hijacked Neo-Seoul’s core broadcasting networks, silencing all melodies and capturing the musical souls of the citizens. 
+- **Framework**: Next.js 15 (App Router, TypeScript)
+- **Styling**: Tailwind CSS
+- **Database**: Supabase (PostgreSQL + Auth)
+- **Payments**: Stripe Checkout
+- **Email**: Resend
+- **Hosting**: Vercel (recommended)
 
-To combat this dark force, a special task force of K-Pop Idol Hunters was established. By translating clean beat rhythms and high-fidelity vocal ranges into high-speed typing streams, these Exorcists trigger resonant soundwave blasts capable of shattering demon core shields!
+## Features
 
----
+- ✅ Landing page with hero, success stories, how-it-works, pricing, FAQ
+- ✅ Multi-step complaint submission form
+- ✅ Stripe Checkout integration (Basic $29 / Pro $79 / Premium $199)
+- ✅ Stripe webhook → payment confirmation + email trigger
+- ✅ Email confirmation via Resend
+- ✅ User dashboard (track case status, download letter)
+- ✅ Admin dashboard (case queue, status updates, letter URL upload)
+- ✅ SEO blog with 4 starter articles
+- ✅ Supabase schema with RLS
 
-## 🚀 Key Gameplay Features
+## Getting Started
 
-1. **High-Speed Typing Exorcisms**: Adorable cyber-demons carry K-Pop, music-themed, and Romanized Korean words. Typing letters targets and shoots glowing electric energy projectiles that detonate them in vibrant particle explosions.
-2. **Dynamic Fever Mode**: Type 10 correct words in a streak to activate Fever Mode! Enjoy accelerated drum-and-bass synth tempos, double score multipliers, double star rewards, and pulsing neon visual borders.
-3. **Hero Special Abilities**: Maintain streaks to fill your Special Energy gauge. Tap the <kbd>SPACEBAR</kbd> to activate unique character abilities:
-   - **Kai (The Neon Beatmaker)**: *Sonic Boom* — Instantly vaporizes all active demons in a massive neon screen shake.
-   - **Yuna (The Celestial Diva)**: *Astral Shield* — Spawns 2 unbreachable defense blocks that negate leaking hits.
-   - **Jay (The Shadow Rapper)**: *Chrono Flow* — Temporarily slows down time, cutting demon speeds by 65% for 8 seconds.
-4. **Interactive Boss Quiz Battles**: At the end of each stage, a corrupted Cyber-Demon Boss intercepts your neural stream. Answer K-Pop, Korean terminology, and Hunter-lore multiple-choice questions to damage the Boss. Beware: wrong answers breach your own barrier systems!
-5. **Holographic Collectible Photocards**: Amass star points to rip mystery booster packs! Collect 12 different photocard editions spanning Common, Rare, Epic, and Legendary rarities. Inspect shiny holographic cards with 3D hover movements and detailed descriptions in your persistent collection binder.
-6. **Procedural Code Synthesizer (BGM)**: Built using the HTML5 **Web Audio API**—producing high-energy, rhythmic electronic soundtracks, bass progressions, and retro chiptune sound effects *procedurally from code* (requires zero slow audio asset loading).
+### 1. Install dependencies
 
----
-
-## 🛠️ How to Play & Controls
-
-- **Keyboard (Letters A-Z)**: Type falling words exactly as displayed. The targeted demon’s typed characters highlight in glowing green.
-- **<kbd>SPACEBAR</kbd>**: Activates your character's specialized ultimate ability once the charging meter hits 100%.
-- **Mouse (Left Click)**: Navigation, selecting answers during Boss Quizzes, purchasing and tearing open mystery booster card packs.
-
----
-
-## 📦 Technical Setup & Running Locally
-
-This game is designed as a standalone, zero-dependency, highly-optimized **Single Page Web Application (SPA)** written in pure modular ES6+ JavaScript and Vanilla CSS3. It is fully responsive and runs completely offline!
-
-### To Run Locally:
-Simply open `index.html` directly in any modern web browser (Chrome, Edge, Safari, Firefox), or run a lightweight local web server using one of the following methods:
-
-**Method A: Python Web Server**
 ```bash
-python -m http-server
+npm install
 ```
-Then navigate to `http://localhost:8000` in your web browser.
 
-**Method B: Node.js (npx)**
+### 2. Set up environment variables
+
 ```bash
-npx -y http-server
+cp .env.local.example .env.local
 ```
-Then navigate to the URL provided in the console (usually `http://localhost:8888`).
 
----
+Fill in:
+- Supabase project URL + keys (create at supabase.com)
+- Stripe keys + 3 price IDs (Basic/Pro/Premium one-time prices)
+- Resend API key (create at resend.com)
 
-## 🏆 Development Team
-* Designed & Programmed with 💖 by **Antigravity AI**
-* Published to: **vicoyh1986**
+### 3. Set up Supabase
+
+Run `supabase/schema.sql` in your Supabase SQL editor.
+
+### 4. Set up Stripe
+
+In your Stripe dashboard:
+1. Create 3 one-time prices: Basic ($29), Pro ($79), Premium ($199 SGD)
+2. Copy the `price_xxx` IDs into `.env.local`
+3. Set up a webhook endpoint: `https://payback.sg/api/webhooks/stripe`
+   - Listen for: `checkout.session.completed`
+
+### 5. Run locally
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
+
+## Deployment
+
+Deploy to Vercel:
+
+```bash
+npx vercel --prod
+```
+
+Add all `.env.local` variables to Vercel's environment variables.
+
+## Project Structure
+
+```
+app/
+  page.tsx                      # Landing page
+  submit/                       # Complaint submission form + success
+  (marketing)/blog/             # SEO blog
+  (dashboard)/dashboard/        # User dashboard + admin
+  api/
+    checkout/                   # Create Stripe session
+    webhooks/stripe/            # Handle payment confirmed
+    complaints/                 # User complaint lookup
+    admin/complaints/           # Admin CRUD
+components/
+  Navbar, Footer
+  HeroSection, SuccessStories, HowItWorks
+  PricingSection, FAQSection
+  ComplaintForm
+  UserDashboard, AdminDashboard
+lib/
+  supabase.ts                   # Supabase client
+  stripe.ts                     # Stripe + plan config
+  resend.ts                     # Email helpers
+supabase/
+  schema.sql                    # Full DB schema with RLS
+```
+
+## Monetisation
+
+| Tier | Price | Offering |
+|------|-------|----------|
+| Basic | $29 SGD | 1 complaint letter + 1 revision |
+| Pro | $79 SGD | Letter + follow-up + CEO/regulator escalation path |
+| Premium | $199 SGD | Full handling + 30-min consultation + unlimited revisions |
+
+## Roadmap
+
+- [ ] Supabase Auth (login with magic link)
+- [ ] File/screenshot upload for complaints
+- [ ] WhatsApp integration for Premium tier
+- [ ] Template library with AI-assist draft generation
+- [ ] Success-fee pricing option
+- [ ] B2B portal for consumer advocacy organisations
