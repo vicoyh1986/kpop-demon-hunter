@@ -14,20 +14,18 @@ interface Complaint {
   stripe_payment_status: string;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  received: "bg-yellow-100 text-yellow-800",
-  drafting: "bg-blue-100 text-blue-800",
-  review: "bg-purple-100 text-purple-800",
-  delivered: "bg-green-100 text-green-800",
-  closed: "bg-gray-100 text-gray-600",
+const STATUS_CONFIG: Record<string, { color: string; label: string; icon: string }> = {
+  received:  { color: "bg-yellow-100 text-yellow-800",  label: "Received",         icon: "📥" },
+  drafting:  { color: "bg-blue-100 text-blue-800",      label: "Drafting Letter",  icon: "✍️" },
+  review:    { color: "bg-purple-100 text-purple-800",  label: "In Review",        icon: "🔍" },
+  delivered: { color: "bg-green-100 text-green-800",    label: "Letter Delivered", icon: "📬" },
+  closed:    { color: "bg-gray-100 text-gray-600",      label: "Closed",           icon: "✅" },
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  received: "Received",
-  drafting: "Drafting Letter",
-  review: "In Review",
-  delivered: "Letter Delivered",
-  closed: "Closed",
+const PLAN_LABEL: Record<string, string> = {
+  basic: "Basic ($29)",
+  pro: "Pro ($79)",
+  premium: "Premium ($199)",
 };
 
 export default function UserDashboard() {
@@ -38,7 +36,7 @@ export default function UserDashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const stored = localStorage.getItem("aggrieved_email");
+    const stored = localStorage.getItem("payback_email");
     if (stored) {
       setEmail(stored);
       fetchComplaints(stored);
@@ -49,7 +47,6 @@ export default function UserDashboard() {
     setLoading(true);
     setError("");
     try {
-      // First, get a signed lookup token from the server
       const tokenRes = await fetch("/api/auth/token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -78,58 +75,72 @@ export default function UserDashboard() {
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailInput) return;
-    localStorage.setItem("aggrieved_email", emailInput);
+    localStorage.setItem("payback_email", emailInput);
     setEmail(emailInput);
     fetchComplaints(emailInput);
   };
 
   if (!email) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 max-w-md">
-        <h2 className="text-lg font-bold text-blue-950 mb-2">Look up your cases</h2>
-        <p className="text-sm text-gray-500 mb-5">
-          Enter the email address you used when submitting your complaint.
+      <div className="max-w-md">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
+          <div className="text-3xl mb-4">🔍</div>
+          <h2 className="text-lg font-extrabold text-[#0d1b2a] mb-2">Look up your cases</h2>
+          <p className="text-sm text-gray-500 mb-6">
+            Enter the email address you used when submitting your complaint.
+          </p>
+          <form onSubmit={handleLookup} className="space-y-4">
+            <input
+              type="email"
+              required
+              placeholder="you@email.com"
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d1b2a]"
+            />
+            <button
+              type="submit"
+              className="w-full bg-[#0d1b2a] hover:bg-[#1b2d45] text-white font-bold py-3 rounded-xl transition-colors"
+            >
+              Find My Cases →
+            </button>
+          </form>
+        </div>
+        <p className="text-xs text-gray-400 mt-4 text-center">
+          Just submitted?{" "}
+          <Link href="/submit" className="text-[#0d1b2a] hover:underline">
+            Start a new complaint →
+          </Link>
         </p>
-        <form onSubmit={handleLookup} className="space-y-4">
-          <input
-            type="email"
-            required
-            placeholder="you@email.com"
-            value={emailInput}
-            onChange={(e) => setEmailInput(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <button
-            type="submit"
-            className="w-full bg-blue-950 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition-colors"
-          >
-            Find My Cases
-          </button>
-        </form>
       </div>
     );
   }
 
   if (loading) {
-    return <div className="text-gray-500 animate-pulse">Loading cases…</div>;
+    return (
+      <div className="flex items-center gap-3 text-gray-400">
+        <span className="w-5 h-5 border-2 border-gray-200 border-t-[#0d1b2a] rounded-full animate-spin"></span>
+        Loading cases…
+      </div>
+    );
   }
 
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-5 py-4">
-        {error}
+        ⚠️ {error}
       </div>
     );
   }
 
   if (complaints.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-400">
-        <div className="text-4xl mb-3">📭</div>
-        <p>No cases found for {email}.</p>
+      <div className="text-center py-20 text-gray-400">
+        <div className="text-5xl mb-4">📭</div>
+        <p className="font-medium">No cases found for <strong className="text-gray-700">{email}</strong>.</p>
         <Link
           href="/submit"
-          className="mt-4 inline-block text-blue-600 hover:underline text-sm"
+          className="mt-5 inline-block bg-[#e63946] hover:bg-red-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors"
         >
           Submit your first complaint →
         </Link>
@@ -138,62 +149,68 @@ export default function UserDashboard() {
   }
 
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-gray-400">
-        Showing cases for <strong className="text-gray-700">{email}</strong>
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-gray-400">
+          Showing cases for <strong className="text-gray-700">{email}</strong>
+        </p>
         <button
           onClick={() => {
-            localStorage.removeItem("aggrieved_email");
+            localStorage.removeItem("payback_email");
             setEmail("");
             setComplaints([]);
           }}
-          className="ml-2 text-blue-500 hover:underline"
+          className="text-xs text-[#e63946] hover:underline"
         >
-          Change
+          Change email
         </button>
-      </p>
-      {complaints.map((c) => (
-        <div
-          key={c.id}
-          className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-        >
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-1">
-              <span className="font-bold text-blue-950">{c.target_org}</span>
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                  STATUS_COLORS[c.status] ?? "bg-gray-100 text-gray-600"
-                }`}
-              >
-                {STATUS_LABELS[c.status] ?? c.status}
-              </span>
+      </div>
+
+      {complaints.map((c) => {
+        const status = STATUS_CONFIG[c.status] ?? { color: "bg-gray-100 text-gray-600", label: c.status, icon: "📋" };
+        return (
+          <div
+            key={c.id}
+            className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 card-hover"
+          >
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                <span className="font-extrabold text-[#0d1b2a] text-lg">{c.target_org}</span>
+                <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${status.color}`}>
+                  <span>{status.icon}</span>
+                  {status.label}
+                </span>
+                {c.stripe_payment_status !== "paid" && (
+                  <span className="text-xs bg-orange-100 text-orange-700 font-bold px-2.5 py-0.5 rounded-full">
+                    Awaiting payment
+                  </span>
+                )}
+              </div>
+              <div className="text-sm text-gray-500 capitalize">
+                {c.category.replace("_", " ")} · {PLAN_LABEL[c.plan] ?? c.plan}
+              </div>
+              <div className="text-xs text-gray-400 mt-1">
+                Submitted{" "}
+                {new Date(c.created_at).toLocaleDateString("en-SG", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </div>
             </div>
-            <div className="text-sm text-gray-500 capitalize">
-              {c.category.replace("_", " ")} · {c.plan.charAt(0).toUpperCase() + c.plan.slice(1)} plan
-            </div>
-            <div className="text-xs text-gray-400 mt-1">
-              Submitted {new Date(c.created_at).toLocaleDateString("en-SG", { day: "numeric", month: "long", year: "numeric" })}
-            </div>
-          </div>
-          <div className="flex gap-2">
             {c.letter_url && (
               <a
                 href={c.letter_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-green-500 hover:bg-green-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+                className="bg-green-500 hover:bg-green-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition-colors flex-shrink-0"
               >
-                Download Letter
+                📥 Download Letter
               </a>
             )}
-            {c.stripe_payment_status === "pending" && (
-              <span className="text-xs text-orange-500 font-semibold self-center">
-                Payment pending
-              </span>
-            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

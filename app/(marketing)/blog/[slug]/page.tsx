@@ -173,7 +173,7 @@ export async function generateMetadata({
   const post = posts[slug];
   if (!post) return {};
   return {
-    title: `${post.title} — Aggrieved.sg`,
+    title: `${post.title} — Payback.sg`,
     description: post.body.slice(0, 160).replace(/[#*\n]/g, " ").trim(),
   };
 }

@@ -1,4 +1,4 @@
-# Aggrieved.sg
+# Payback.sg
 
 > Professional complaint letters for Singapore consumers. We've recovered $50k+ for clients.
 
@@ -55,7 +55,7 @@ Run `supabase/schema.sql` in your Supabase SQL editor.
 In your Stripe dashboard:
 1. Create 3 one-time prices: Basic ($29), Pro ($79), Premium ($199 SGD)
 2. Copy the `price_xxx` IDs into `.env.local`
-3. Set up a webhook endpoint: `https://aggrieved.sg/api/webhooks/stripe`
+3. Set up a webhook endpoint: `https://payback.sg/api/webhooks/stripe`
    - Listen for: `checkout.session.completed`
 
 ### 5. Run locally

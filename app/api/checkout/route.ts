@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Create Stripe checkout session
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://aggrieved.sg";
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://payback.sg";
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
       line_items: [

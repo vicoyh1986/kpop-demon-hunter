@@ -3,63 +3,94 @@ const stories = [
     org: "DBS Bank",
     category: "Banking",
     outcome: "$10,000 refunded",
+    tag: "🏆 Biggest win",
     summary:
-      "Our client's savings account was fraudulently debited. Three weeks of calls got nowhere. We wrote directly to the CEO — reimbursement approved within 4 business days.",
+      "Fraudulent account debits ignored by 3 weeks of calls. Our CEO-addressed letter got full reimbursement in 4 business days.",
     emoji: "🏦",
+    color: "from-blue-50 to-blue-100/50",
+    border: "border-blue-200",
+    outcomeColor: "text-blue-700",
   },
   {
     org: "UOB",
     category: "Banking",
     outcome: "$2,500 compensation",
+    tag: null,
     summary:
-      "Mis-sold investment product with undisclosed fees. Our escalation letter to MAS CC'd the board, resulting in a full fee reversal and compensation.",
+      "Mis-sold investment product with hidden fees. Our MAS-CC'd escalation letter secured full fee reversal plus compensation.",
     emoji: "💳",
+    color: "from-emerald-50 to-emerald-100/50",
+    border: "border-emerald-200",
+    outcomeColor: "text-emerald-700",
   },
   {
     org: "Grab",
     category: "Food Delivery",
-    outcome: "$5 + policy change",
+    outcome: "Refund + apology",
+    tag: null,
     summary:
-      "Persistent overcharging and unresponsive support. Our complaint to CASE and Grab leadership resulted in a refund and a formal apology from their VP of Operations.",
+      "Months of ignored support tickets. Our formal CASE-CC'd letter got a VP-level apology and full GrabPay reversal.",
     emoji: "🛵",
+    color: "from-green-50 to-green-100/50",
+    border: "border-green-200",
+    outcomeColor: "text-green-700",
   },
   {
     org: "Scoot Airlines",
     category: "Airline",
     outcome: "$450 flight voucher",
+    tag: null,
     summary:
-      "Flight cancelled without adequate notice. Our formal complaint citing CAAS guidelines got the full amount back as travel credits within 2 weeks.",
+      "Flight cancelled, no compensation offered. Our CAAS-referencing letter secured full travel credits within 2 weeks.",
     emoji: "✈️",
+    color: "from-orange-50 to-orange-100/50",
+    border: "border-orange-200",
+    outcomeColor: "text-orange-700",
   },
 ];
 
 export default function SuccessStories() {
   return (
-    <section className="py-20 px-4 bg-gray-50">
+    <section id="results" className="py-24 px-4 bg-gray-50">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl sm:text-4xl font-bold text-blue-950 mb-3">
-            Real results. Real money back.
+        <div className="text-center mb-14">
+          <div className="inline-block bg-[#e63946]/10 text-[#e63946] text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
+            Real Results
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0d1b2a] mb-3">
+            We&apos;ve made them pay. Repeatedly.
           </h2>
           <p className="text-gray-500 text-lg max-w-xl mx-auto">
-            All cases anonymised. These are real outcomes our letters have achieved.
+            All cases are anonymised. These are real outcomes our letters have achieved for Singapore consumers.
           </p>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {stories.map((s) => (
             <div
               key={s.org}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+              className={`bg-gradient-to-br ${s.color} rounded-2xl p-6 border ${s.border} card-hover relative overflow-hidden`}
             >
+              {s.tag && (
+                <div className="absolute top-3 right-3 bg-[#f4a522] text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                  {s.tag}
+                </div>
+              )}
               <div className="text-3xl mb-3">{s.emoji}</div>
-              <div className="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-1">
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">
                 {s.category}
               </div>
-              <div className="font-bold text-blue-950 text-lg mb-1">{s.org}</div>
-              <div className="text-green-600 font-bold text-xl mb-3">{s.outcome}</div>
-              <p className="text-gray-500 text-sm leading-relaxed">{s.summary}</p>
+              <div className="font-extrabold text-[#0d1b2a] text-lg mb-1">{s.org}</div>
+              <div className={`font-extrabold text-xl mb-3 ${s.outcomeColor}`}>{s.outcome}</div>
+              <p className="text-gray-600 text-sm leading-relaxed">{s.summary}</p>
             </div>
           ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <p className="text-gray-400 text-sm">
+            Results vary by case. All figures approximate and anonymised.
+          </p>
         </div>
       </div>
     </section>
