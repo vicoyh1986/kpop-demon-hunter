@@ -49,8 +49,21 @@ export default function UserDashboard() {
     setLoading(true);
     setError("");
     try {
+      // First, get a signed lookup token from the server
+      const tokenRes = await fetch("/api/auth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: lookupEmail }),
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok) throw new Error(tokenData.error ?? "Failed to authenticate");
+      if (tokenData.empty) {
+        setComplaints([]);
+        setLoading(false);
+        return;
+      }
       const res = await fetch(
-        `/api/complaints?email=${encodeURIComponent(lookupEmail)}`
+        `/api/complaints?email=${encodeURIComponent(lookupEmail)}&token=${tokenData.token}`
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

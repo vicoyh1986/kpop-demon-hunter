@@ -8,11 +8,13 @@ create table public.profiles (
   email text not null,
   full_name text,
   phone text,
+  is_admin boolean not null default false,
   created_at timestamptz default now()
 );
 alter table public.profiles enable row level security;
 create policy "Users can view own profile" on public.profiles for select using (auth.uid() = id);
-create policy "Users can update own profile" on public.profiles for update using (auth.uid() = id);
+-- Note: users cannot update is_admin — only service role can
+create policy "Users can update own non-admin fields" on public.profiles for update using (auth.uid() = id) with check (is_admin = false);
 
 -- Complaint submissions
 create table public.complaints (
@@ -43,7 +45,7 @@ create table public.complaints (
 alter table public.complaints enable row level security;
 create policy "Users can view own complaints" on public.complaints for select using (auth.uid() = user_id);
 create policy "Admins can do everything" on public.complaints for all using (
-  exists (select 1 from public.profiles p where p.id = auth.uid() and p.email like '%@aggrieved.sg')
+  exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin = true)
 );
 
 -- Complaint attachments
